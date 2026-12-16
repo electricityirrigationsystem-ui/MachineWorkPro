@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aprendiendo HTML, JS y CSS</title>
+  <style>
+    :root { color-scheme: light; --ink:#20304a; --blue:#3157d5; --pale:#eef3ff; --green:#16734a; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; padding:32px 16px; font:16px/1.55 system-ui,sans-serif; color:var(--ink); background:linear-gradient(135deg,#e9f0ff,#f8fbff 55%,#e8f7f1); }
+    main { width:min(720px,100%); margin:0 auto; }
+    h1 { line-height:1.2; }
+    .card { background:white; padding:clamp(22px,5vw,42px); border-radius:22px; box-shadow:0 16px 45px #24385c1c; }
+    dialog { width:min(680px,calc(100% - 28px)); border:0; border-radius:22px; padding:clamp(22px,5vw,38px); color:var(--ink); box-shadow:0 20px 70px #101d3855; }
+    dialog::backdrop { background:#15244299; backdrop-filter:blur(3px); }
+    label { display:block; margin:10px 0; padding:12px 14px; border:1px solid #dce4f2; border-radius:12px; cursor:pointer; }
+    label:hover { background:var(--pale); }
+    input[type=text], input[type=date] { max-width:100%; padding:10px 12px; border:1px solid #bac8df; border-radius:9px; font:inherit; }
+    button,.button { display:inline-block; border:0; border-radius:10px; padding:11px 18px; background:var(--blue); color:white; font:600 1rem system-ui,sans-serif; cursor:pointer; text-decoration:none; }
+    button:hover,.button:hover { filter:brightness(.93); }
+    .note { padding:14px 16px; background:var(--pale); border-radius:12px; }
+    .small { color:#52627a; font-size:.93rem; }
+    .error { color:#a52222; min-height:1.4em; }
+    progress { width:100%; height:12px; accent-color:var(--blue); }
+    .choice { display:flex; align-items:center; gap:10px; }
+    .choice input { width:18px; height:18px; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>Aprendiendo frases de HTML, JS y CSS</h1>
+    <p>Un pequeño quiz para practicar conceptos básicos de HTML.</p>
+    <p class="note"><strong>Antes de comenzar:</strong> Lee cada pregunta con atención. Escribe las respuestas correctamente, sin errores de escritura. Solo puedes completar el quiz una vez al día en este navegador. ¡Cuídate mucho y mucho éxito!</p>
+    <p id="lockMessage" class="error" role="status"></p>
+    <button id="openStart" type="button">Comenzar</button>
+    <div id="redoPanel" hidden>
+      <p>¿Necesitas rehacer el quiz? Ingresa la clave para desbloquear otro intento.</p>
+      <input id="redoPassword" type="password" autocomplete="off" aria-label="Clave para rehacer el quiz">
+      <button id="unlockQuiz" type="button">Desbloquear otro intento</button>
+      <p id="passwordMessage" class="error" role="alert"></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="startDialog">
+  <h2>Antes de empezar</h2>
+  <p>Escribe tu nombre y la fecha en que realizarás el quiz.</p>
+  <p><label for="studentName">Nombre</label><input id="studentName" type="text" autocomplete="name" required></p>
+  <p><label for="quizDate">Fecha de realización</label><input id="quizDate" type="date" required></p>
+  <p class="note">Revisa tus respuestas antes de seleccionarlas. Al terminar, el intento quedará registrado por hoy en este navegador.</p>
+  <p id="startError" class="error" role="alert"></p>
+  <button id="beginQuiz" type="button">Empezar quiz</button>
+</dialog>
+
+<dialog id="Number 1" class="question">
+  <p class="small">Pregunta 1 de 7</p><progress value="1" max="7"></progress>
+  <h2>¿Qué declaración le indica al navegador que el documento usa HTML moderno?</h2>
+  <label><input type="checkbox" onclick="answerChoice(this, 'DOCTYPE html', 'Number 1', 'Number 2')"> &lt;!DOCTYPE html&gt;</label>
+  <label><input type="checkbox" onclick="answerChoice(this, 'html', 'Number 1', 'Number 2')"> &lt;html&gt;</label>
+  <label><input type="checkbox" onclick="answerChoice(this, 'head', 'Number 1', 'Number 2')"> &lt;head&gt;</label>
+  <label><input type="checkbox" onclick="answerChoice(this, 'body', 'Number 1', 'Number 2')"> &lt;body&gt;</label>
+</dialog>
+
+<dialog id="Number 2" class="question">
+  <p class="small">Pregunta 2 de 7</p><progress value="2" max="7"></progress>
+  <h2>¿Qué elemento define el título de la pestaña del navegador?</h2>
+  <input type="text" id="correctWord" autocomplete="off">
+  <button onclick="checkWord('correctWord','title','Number 2','Number 3')">Verificar</button>
+</dialog>
+
+<dialog id="Number 3" class="question">
+  <p class="small">Pregunta 3 de 7</p><progress value="3" max="7"></progress>
+  <h2>¿Cuál es el elemento principal que contiene toda la estructura de la página?</h2>
+  <input type="text" id="correctWord2" autocomplete="off">
+  <button onclick="checkWord('correctWord2','html','Number 3','Number 4')">Verificar</button>
+</dialog>
+
+<dialog id="Number 4" class="question">
+  <p class="small">Pregunta 4 de 7</p><progress value="4" max="7"></progress>
+  <h2>¿Qué conjunto contiene los elementos para encabezados de distintos niveles?</h2>
+  <p class="small">Selecciona una opción.</p>
+  <label class="choice"><input type="checkbox" onclick="answerHeading(this,false)"> Solo &lt;h1&gt;</label>
+  <label class="choice"><input type="checkbox" onclick="answerHeading(this,true)"> Desde &lt;h1&gt; hasta &lt;h6&gt;</label>
+  <label class="choice"><input type="checkbox" onclick="answerHeading(this,false)"> Desde &lt;h1&gt; hasta &lt;h5&gt;</label>
+  <label class="choice"><input type="checkbox" onclick="answerHeading(this,false)"> &lt;title&gt; y &lt;h1&gt;</label>
+</dialog>
+
+<dialog id="Number 5" class="question">
+  <p class="small">Pregunta 5 de 7</p><progress value="5" max="7"></progress>
+  <h2>¿Cuál de estos elementos contiene la parte visible de la página?</h2>
+  <label><input type="checkbox" onclick="answerChoice(this,'Head','Number 5','Number 6')"> Head</label>
+  <label><input type="checkbox" onclick="answerChoice(this,'Body','Number 5','Number 6')"> Body</label>
+  <label><input type="checkbox" onclick="answerChoice(this,'Title','Number 5','Number 6')"> Title</label>
+  <label><input type="checkbox" onclick="answerChoice(this,'meta','Number 5','Number 6')"> meta</label>
+</dialog>
+
+<dialog id="Number 6" class="question">
+  <p class="small">Pregunta 6 de 7</p><progress value="6" max="7"></progress>
+  <h2>¿Qué elemento contiene información sobre la página, como el título y la codificación?</h2>
+  <input type="text" id="correctWord4" autocomplete="off">
+  <button onclick="checkWord('correctWord4','head','Number 6','Number 7')">Verificar</button>
+</dialog>
+
+<dialog id="Number 7" class="question">
+  <p class="small">Pregunta 7 de 7</p><progress value="7" max="7"></progress>
+  <h2>¿Qué elemento proporciona información adicional, como el idioma de los caracteres o la adaptación a móviles?</h2>
+  <input type="text" id="correctWord5" autocomplete="off">
+  <button onclick="checkWord('correctWord5','meta','Number 7','resultsDialog')">Verificar</button>
+</dialog>
+
+<dialog id="resultsDialog">
+  <h1>¡Terminaste, <span id="resultName"></span>!</h1>
+  <p>Fecha de realización: <span id="resultDate"></span></p>
+  <p>Respuestas correctas: <strong><span id="score">0</span> de 7</strong></p>
+  <h2>Porcentaje final: <span id="percentage">0</span>%</h2>
+  <p class="note">Gracias por participar. ¡Cuídate mucho! Tu intento de hoy quedó registrado en este navegador.</p>
+  <p class="small">El resultado se comparte como una imagen PNG. En el menú para compartir, elige tu aplicación de correo y envíala.</p>
+  <button id="shareResult" type="button">Enviar resultado como imagen</button>
+</dialog>
+
+<script>
+  const totalQuestions = 7;
+  const dailyKey = 'htmlQuizLastCompletedDate';
+  const completedKey = 'htmlQuizHasCompletedBefore';
+  let correctAnswers = 0;
+  let studentName = '';
+  let quizDate = '';
+
+  function todayLocal() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  }
+
+  function updateDailyLock() {
+    const locked = localStorage.getItem(dailyKey) === todayLocal();
+    const completedBefore = localStorage.getItem(completedKey) === 'yes'
+      || localStorage.getItem(dailyKey) !== null;
+    document.getElementById('openStart').disabled = locked;
+    document.getElementById('lockMessage').textContent = '';
+    document.getElementById('redoPanel').hidden = !completedBefore;
+  }
+
+  document.getElementById('quizDate').value = todayLocal();
+  updateDailyLock();
+
+  function decodeRetryKey() {
+    const mask = 0x5A;
+    const scrambled = [14, 59, 40, 63, 59, 122, 107];
+    return String.fromCharCode(...scrambled.map(value => value ^ mask));
+  }
+
+  document.getElementById('unlockQuiz').addEventListener('click', () => {
+    if (document.getElementById('redoPassword').value !== decodeRetryKey()) {
+      document.getElementById('passwordMessage').textContent = 'Clave incorrecta. Inténtalo de nuevo.';
+      document.getElementById('redoPassword').value = '';
+      return;
+    }
+    localStorage.removeItem(dailyKey);
+    correctAnswers = 0;
+    studentName = '';
+    quizDate = '';
+    document.querySelectorAll('.question input[type="checkbox"]').forEach(input => input.checked = false);
+    document.querySelectorAll('.question input[type="text"]').forEach(input => input.value = '');
+    document.getElementById('studentName').value = '';
+    document.getElementById('quizDate').value = todayLocal();
+    document.getElementById('redoPassword').value = '';
+    document.getElementById('passwordMessage').textContent = '';
+    updateDailyLock();
+    document.getElementById('startDialog').showModal();
+  });
+
+  document.getElementById('openStart').addEventListener('click', () => {
+    if (localStorage.getItem(dailyKey) === todayLocal()) return updateDailyLock();
+    document.getElementById('startDialog').showModal();
+  });
+
+  document.getElementById('beginQuiz').addEventListener('click', () => {
+    const name = document.getElementById('studentName').value.trim();
+    const date = document.getElementById('quizDate').value;
+    if (!name || !date) {
+      document.getElementById('startError').textContent = 'Escribe tu nombre y selecciona la fecha para continuar.';
+      return;
+    }
+    if (localStorage.getItem(dailyKey) === todayLocal()) {
+      document.getElementById('startDialog').close();
+      updateDailyLock();
+      return;
+    }
+    studentName = name;
+    quizDate = date;
+    document.getElementById('startError').textContent = '';
+    showNextDialog('startDialog','Number 1');
+  });
+
+  function showNextDialog(currentId, nextId) {
+    document.getElementById(currentId).close();
+    document.getElementById(nextId).showModal();
+  }
+
+  function recordAnswer(isCorrect, currentId, nextId) {
+    if (isCorrect) correctAnswers++;
+    if (nextId === 'resultsDialog') {
+      finishQuiz();
+      return;
+    }
+    showNextDialog(currentId, nextId);
+  }
+
+  function answerChoice(checkbox, answer, currentId, nextId) {
+    if (!checkbox.checked) return;
+    const isCorrect = answer.toLowerCase() === 'doctype html' || answer.toLowerCase() === 'body';
+    alert(isCorrect ? '¡Correcto!' : 'Incorrecto. Revisa la explicación y continúa.');
+    recordAnswer(isCorrect,currentId,nextId);
+  }
+
+  function answerHeading(checkbox, isCorrect) {
+    if (!checkbox.checked) return;
+    document.querySelectorAll('#Number\\ 4 input[type="checkbox"]').forEach(item => {
+      if (item !== checkbox) item.checked = false;
+    });
+    alert(isCorrect ? '¡Correcto! Los encabezados van de <h1> a <h6>.' : 'Incorrecto. Los encabezados van de <h1> a <h6>.');
+    recordAnswer(isCorrect,'Number 4','Number 5');
+  }
+
+  function checkWord(inputId, expected, currentId, nextId) {
+    const value = document.getElementById(inputId).value.trim().toLowerCase().replace(/\s+/g,' ');
+    const isCorrect = value === expected;
+    alert(isCorrect ? '¡Correcto!' : `Incorrecto. La respuesta correcta es "${expected}".`);
+    recordAnswer(isCorrect,currentId,nextId);
+  }
+
+  document.getElementById('shareResult').addEventListener('click', shareResultImage);
+
+  async function shareResultImage() {
+    const percentage = Math.round(correctAnswers / totalQuestions * 100);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 700;
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 1200, 700);
+    gradient.addColorStop(0, '#3157d5');
+    gradient.addColorStop(1, '#16734a');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(70, 70, 1060, 560, 32);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#20304a';
+    ctx.font = 'bold 48px system-ui, sans-serif';
+    ctx.fillText('Resultado del quiz de HTML', 600, 170);
+    ctx.font = '36px system-ui, sans-serif';
+    ctx.fillText(`Nombre: ${studentName}`, 600, 270);
+    ctx.fillText(`Fecha: ${quizDate}`, 600, 340);
+    ctx.font = 'bold 72px system-ui, sans-serif';
+    ctx.fillStyle = '#3157d5';
+    ctx.fillText(`${percentage}%`, 600, 455);
+    ctx.font = '30px system-ui, sans-serif';
+    ctx.fillStyle = '#20304a';
+    ctx.fillText(`${correctAnswers} respuestas correctas de ${totalQuestions}`, 600, 520);
+    ctx.font = '24px system-ui, sans-serif';
+    ctx.fillStyle = '#52627a';
+    ctx.fillText('¡Gracias por participar! Cuídate mucho.', 600, 575);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) {
+      alert('No se pudo crear la imagen. Intenta nuevamente.');
+      return;
+    }
+    const file = new File([blob], 'resultado-quiz.png', { type: 'image/png' });
+    const shareData = {
+      files: [file],
+      title: 'Resultado del quiz de HTML',
+      text: 'Adjunto mi resultado del quiz de HTML.'
+    };
+
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+
+    const downloadUrl = URL.createObjectURL(blob);
+    const downloadLink = document.createElement('a');
+    downloadLink.href = downloadUrl;
+    downloadLink.download = 'resultado-quiz.png';
+    downloadLink.click();
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    const subject = encodeURIComponent('Resultado del quiz de HTML');
+    const body = encodeURIComponent('Adjunto la imagen PNG con mi resultado del quiz.');
+    window.location.href = `mailto:martenscorni938@gmail.com?subject=${subject}&body=${body}`;
+    alert('Se descargó la imagen del resultado. Adjunta resultado-quiz.png al correo antes de enviarlo.');
+  }
+
+  function finishQuiz() {
+    const percentage = Math.round(correctAnswers / totalQuestions * 100);
+    localStorage.setItem(dailyKey,todayLocal());
+    localStorage.setItem(completedKey,'yes');
+    document.getElementById('score').textContent = correctAnswers;
+    document.getElementById('percentage').textContent = percentage;
+    document.getElementById('resultName').textContent = studentName;
+    document.getElementById('resultDate').textContent = quizDate;
+    showNextDialog('Number 7','resultsDialog');
+  }
+</script>
+</body>
+</html>
+
+
+
